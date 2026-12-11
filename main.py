@@ -89,7 +89,32 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: %.1f %s" % (전체합 / len(남김), 단위))
     else:
         print("전체 평균: 분석할 행이 없습니다")
-        
+
+def main():
+    설정 = config.설정()
+    print("=== %s 분석 ===" % 설정["이름"])
+
+    행들 = 읽기(설정["파일"])
+    print("읽은 행 수: %d" % len(행들))
+
+    남김, 버림 = 정제(행들, 설정)
+    print("분석할 행 수: %d" % len(남김))
+    print("버린 행 수: %d  (%s)" % (
+        sum(버림.values()),
+        " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
+
+def 결과_내보내기(묶음, 설정):
+    """분류별 합계 · 건수 · 최댓값 집계 결과를 새 CSV 파일로 저장한다."""
+    저장파일 = "%s_요약.csv" % 설정["이름"]
+    with open(저장파일, "w", encoding="utf-8-sig", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow([설정["분류열"], "합계", "건수", "최댓값"])
+        for 분류 in sorted(묶음, key=lambda k: -묶음[k][0]):
+            합계, 건수, 최댓값 = 묶음[분류]
+            writer.writerow([분류, 합계, 건수, 최댓값])
+    print("\n집계 결과를 '%s' 파일로 저장했습니다." % 저장파일)
+
+
 def main():
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
@@ -104,6 +129,7 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+    결과_내보내기(묶기(남김), 설정)
 
 
 if __name__ == "__main__":
